@@ -5,6 +5,7 @@ import io.github.lapis256.enchantable_botanypots.Utils.buildEnchantmentsTag
 import io.github.lapis256.enchantable_botanypots.extension.getEnchantment
 import io.github.lapis256.enchantable_botanypots.interfaces.IEnchantableBlockEntityBotanyPot
 import io.github.lapis256.enchantable_botanypots.mixin.botanyPots.AccessorBlockEntityBotanyPot
+import io.github.lapis256.enchantable_botanypots.mixin.botanyPotsTiers.AccessorTieredBlockEntityBotanyPot
 import net.darkhax.botanypots.block.BlockEntityBotanyPot
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.Tag
@@ -58,7 +59,8 @@ object MixinImplBlockEntityBotanyPot {
     @JvmStatic
     fun setHarvestDelay(pot: TieredBlockEntityBotanyPot, delay: Int) {
         val efficiency = pot.getEnchantment(Enchantments.BLOCK_EFFICIENCY) + 1
-        (pot as AccessorBlockEntityBotanyPot).setHarvestDelay(delay / (pot.tier.speed * efficiency))
+        val tier = (pot as AccessorTieredBlockEntityBotanyPot).tier
+        (pot as AccessorBlockEntityBotanyPot).setHarvestDelay(delay / (tier.speed * efficiency))
     }
 
     @JvmStatic
@@ -70,7 +72,8 @@ object MixinImplBlockEntityBotanyPot {
     @JvmStatic
     fun setExportDelay(pot: TieredBlockEntityBotanyPot, delay: Int) {
         val efficiency = pot.getEnchantment(Enchantments.BLOCK_EFFICIENCY) + 1
-        (pot as AccessorBlockEntityBotanyPot).setExportDelay(delay / (pot.tier.speed * efficiency))
+        val tier = (pot as AccessorTieredBlockEntityBotanyPot).tier
+        (pot as AccessorBlockEntityBotanyPot).setExportDelay(delay / (tier.speed * efficiency))
     }
 
     @JvmStatic
@@ -82,6 +85,7 @@ object MixinImplBlockEntityBotanyPot {
     @JvmStatic
     fun setGrowthTime(pot: TieredBlockEntityBotanyPot, value: Int) {
         val efficiency = pot.getEnchantment(Enchantments.BLOCK_EFFICIENCY) + 1
-        (pot as AccessorBlockEntityBotanyPot).setGrowthTime((value - 1) + pot.tier.speed * efficiency)
+        val tier = (pot as AccessorTieredBlockEntityBotanyPot).tier
+        (pot as AccessorBlockEntityBotanyPot).setGrowthTime((value - 1) + tier.speed * efficiency)
     }
 }

@@ -24,3 +24,6 @@ run
 run-data
 run-server
 runs
+
+# local development JDK
+.jdk/

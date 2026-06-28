@@ -15,7 +15,7 @@ plugins {
 
 val modId = Constants.Mod.id
 val minecraftVersion: String = libs.versions.minecraft.get()
-val forgeMajorVersion: String = libs.versions.forge.get().split(".").first()
+val forgeVersion: String = libs.versions.forge.get()
 val kffVersion: String = libs.versions.kotlinForForge.get()
 val jdkVersion = 17
 
@@ -48,10 +48,6 @@ minecraft {
                 mapOf(
                     "forge.logging.markers" to "REGISTRIES", "forge.logging.console.level" to "debug"
                 )
-            )
-
-            jvmArgs(
-                "-XX:+AllowEnhancedClassRedefinition"
             )
 
             mods {
@@ -111,7 +107,7 @@ repositories {
         url = uri("https://maven.blamejared.com")
     }
     maven {
-        name = "BotanyPotsTiers / Jade / TOP"
+        name = "BotanyPotsTiers / Jade"
         url = uri("https://cursemaven.com")
     }
 }
@@ -128,7 +124,6 @@ dependencies {
     implementation(deobf(libs.botanypotstiers))
 
     implementation(deobf(libs.jade))
-    implementation(deobf(libs.theoneprobe))
 
     runtimeOnly(deobf(libs.jei))
 
@@ -146,13 +141,14 @@ dependencies {
 }
 
 val modDependencies = buildDeps(
-    ModDep("forge", forgeMajorVersion),
+    ModDep("forge", forgeVersion),
     ModDep("minecraft", minecraftVersion),
     ModDep("kotlinforforge", kffVersion),
-    ModDep("botanypots", "8.1", ordering = Order.AFTER),
-    ModDep("botanypotstiers", "2.2", ordering = Order.AFTER, mandatory = false),
-    ModDep("theoneprobe", "1.18-5.1", mandatory = false),
-    ModDep("jade", "5.0", mandatory = false),
+    ModDep("bookshelf", "20.2.15", ordering = Order.AFTER),
+    ModDep("botanypots", "13.0.43", ordering = Order.AFTER),
+    // The 6.0.2 Forge artifact declares its internal mod version as 6.0.1.
+    ModDep("botanypotstiers", "6.0.1", ordering = Order.AFTER, mandatory = false),
+    ModDep("jade", "11.13.2", mandatory = false),
 )
 
 tasks {
@@ -165,7 +161,7 @@ tasks {
         withSourcesJar()
         toolchain {
             languageVersion = JavaLanguageVersion.of(jdkVersion)
-            vendor = JvmVendorSpec.JETBRAINS
+            vendor = JvmVendorSpec.AZUL
         }
         JavaVersion.toVersion(jdkVersion).let {
             sourceCompatibility = it

@@ -27,7 +27,7 @@ public abstract class MixinShapelessRecipe {
         enchantableBotanyPots$isSupported = Utils.supportedNamespace(id);
     }
 
-    @ModifyReturnValue(method = "assemble(Lnet/minecraft/world/inventory/CraftingContainer;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
+    @ModifyReturnValue(method = "assemble(Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
     private ItemStack enchantableBotanyPots$applyEnchantments(ItemStack original, CraftingContainer inputs) {
         return enchantableBotanyPots$isSupported ? MixinImplPotRecipe.applyEnchantments(inputs, original) : original;
     }

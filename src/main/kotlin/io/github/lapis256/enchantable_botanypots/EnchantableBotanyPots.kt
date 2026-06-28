@@ -1,15 +1,14 @@
 package io.github.lapis256.enchantable_botanypots
 
-import io.github.lapis256.enchantable_botanypots.integration.registerTheOneProbeIntegration
 import io.github.lapis256.enchantable_botanypots.item.EnchantableBotanyPotsBlockItem
-import io.github.lapis256.enchantable_botanypots.mixin.AccessorItem
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Item.Properties
-import net.minecraftforge.event.RegistryEvent.Register
 import net.minecraftforge.eventbus.api.EventPriority
 import net.minecraftforge.fml.common.Mod
+import net.minecraftforge.registries.ForgeRegistries
+import net.minecraftforge.registries.RegisterEvent
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import thedarkcolour.kotlinforforge.forge.MOD_BUS
@@ -24,22 +23,25 @@ object EnchantableBotanyPots {
     val LOG: Logger = LoggerFactory.getLogger(MOD_NAME)
 
     init {
-        MOD_BUS.addGenericListener(Item::class.java, EventPriority.LOWEST, ::registerItems)
-        MOD_BUS.addListener(::registerTheOneProbeIntegration)
+        MOD_BUS.addListener(EventPriority.LOWEST, ::registerItems)
     }
 
     fun rl(path: String) = ResourceLocation(MOD_ID, path)
 
-    private fun registerItems(event: Register<Item>) {
-        val potItems = event.registry.entries
-            .mapNotNull { (key, item) ->
-                if (Utils.supportedNamespace(key.location())) EnchantableBotanyPotsBlockItem(
-                    (item as BlockItem).block, Properties().tab((item as AccessorItem).category)
-                ).setRegistryName(key.location())
-                else null
-            }
+    private fun registerItems(event: RegisterEvent) {
+        event.register(ForgeRegistries.Keys.ITEMS) { helper ->
+            val potItems = ForgeRegistries.ITEMS.entries
+                .filter { (key, item) ->
+                    Utils.supportedNamespace(key.location()) && item is BlockItem
+                }
 
-        LOG.info("Registering ${potItems.size} BotanyPots items")
-        event.registry.registerAll(*potItems.toTypedArray())
+            LOG.info("Registering ${potItems.size} BotanyPots items")
+            potItems.forEach { (key, item) ->
+                helper.register(
+                    key.location(),
+                    EnchantableBotanyPotsBlockItem((item as BlockItem).block, Properties())
+                )
+            }
+        }
     }
 }
